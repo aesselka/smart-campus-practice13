@@ -55,8 +55,14 @@ export const MESSAGES = {
 } as const;
 
 /** Issue #1: tell the user what they entered, the limit, and what to do instead. */
-export const durationTooLongMessage = (minutes: number): string =>
-  `Duration is too long: you entered ${minutes} minutes, but the maximum is ${MAX_DURATION_MINUTES} minutes (2 hours). Choose ${MAX_DURATION_MINUTES} minutes or less.`;
+const formatLimit = (limit: number): string => {
+  const hours = limit / 60;
+  if (!Number.isInteger(hours)) return `${limit} minutes`;
+  return `${limit} minutes (${hours} ${hours === 1 ? 'hour' : 'hours'})`;
+};
+
+export const durationTooLongMessage = (minutes: number, limit: number = MAX_DURATION_MINUTES): string =>
+  `Duration is too long: you entered ${minutes} minutes, but the maximum is ${formatLimit(limit)}. Choose ${limit} minutes or less.`;
 
 const fail = (reasonCode: ReasonCode, message: string, extra: Partial<CheckResponse> = {}): CheckResponse => ({
   available: false,
