@@ -49,11 +49,14 @@ export const MESSAGES = {
   DURATION_BLANK: 'Enter a duration in minutes.',
   DURATION_NOT_INTEGER: 'Duration must be a whole number of minutes.',
   DURATION_ZERO: 'Duration must be greater than 0 minutes.',
-  DURATION_TOO_LONG: `Duration cannot be more than ${MAX_DURATION_MINUTES} minutes.`,
   OUTSIDE_DAY: 'The booking must end by 24:00 on the same day.',
   ROOM_BLOCKED: 'Room is blocked and cannot be booked.',
   AVAILABLE: 'Room is available for this time.',
 } as const;
+
+/** Issue #1: tell the user what they entered, the limit, and what to do instead. */
+export const durationTooLongMessage = (minutes: number): string =>
+  `Duration is too long: you entered ${minutes} minutes, but the maximum is ${MAX_DURATION_MINUTES} minutes (2 hours). Choose ${MAX_DURATION_MINUTES} minutes or less.`;
 
 const fail = (reasonCode: ReasonCode, message: string, extra: Partial<CheckResponse> = {}): CheckResponse => ({
   available: false,
@@ -82,7 +85,7 @@ export function validateRequest(req: Pick<CheckRequest, 'start' | 'duration' | '
   const duration = Number(raw);
   if (duration <= 0) return { ok: false, response: fail('INVALID_DURATION', MESSAGES.DURATION_ZERO) };
   if (duration > MAX_DURATION_MINUTES) {
-    return { ok: false, response: fail('INVALID_DURATION', MESSAGES.DURATION_TOO_LONG) };
+    return { ok: false, response: fail('INVALID_DURATION', durationTooLongMessage(duration)) };
   }
 
   const end = start + duration;
